@@ -143,7 +143,7 @@ export function createChatHandler(librarySpec: LibrarySpec, promptOptions: Promp
     try {
       client ??= backend.connect();
       events =
-        backend.kind === "cloud"
+        (backend.kind === "cloud" || direct?.baseURL.replace(/\/+$/, "") === "https://api.openai.com/v1")
           ? await client.responses.create(
               {
                 model: backend.model,
@@ -158,7 +158,7 @@ export function createChatHandler(librarySpec: LibrarySpec, promptOptions: Promp
               {
                 signal: req.signal, // propagate browser aborts
                 // store is false, so without this header each turn would be its own session.
-                ...(sessionId ? { headers: { "x-thesys-session-id": sessionId } } : {}),
+                ...(backend.kind === "cloud" && sessionId ? { headers: { "x-thesys-session-id": sessionId } } : {}),
               },
             )
           : asResponsesEvents(
