@@ -13,3 +13,12 @@ it("preserves every character across presentation, saved history and invalid lay
     expect(answerForHistory(buildMessage({content:program,context:{view:"원문"},end:true}))).toBe(text);
   }
 });
+
+it("places the exercise after its source and keeps the form and draft notes out of answer history", () => {
+  const sections = ["첫 부분.\n", "## 실험\n쉰 날과 배운 날을 기록해요.\n", "## 핵심\n그대로 남기는 문장."];
+  const exercise = { section: 1, labels: ["쉰 날", "배운 날"] };
+  const rendered = renderAnswer(sections, -1, exercise);
+  expect(rendered).toContain("Markdown(part1), exercise, Markdown(part2)");
+  const stored = buildMessage({content: rendered, context: {note0: "unsubmitted draft"}, end: true});
+  expect(answerForHistory(stored)).toBe(sections.join(""));
+});
